@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSGVO Bro - ChatGPT Integration</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #2c3e50, #3498db);
+            color: white;
+            padding: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+
+        .header-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .header-content h1 {
+            margin: 0 0 5px 0;
+        }
+
+        .header-content p {
+            margin: 0;
+        }
+
+        .prompt-selector {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .prompt-selector label {
+            margin: 0;
+            white-space: nowrap;
+            font-weight: 600;
+        }
+
+        .prompt-select {
+            padding: 8px 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .prompt-select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .button-container {
+            margin: 15px 0;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section:last-child {
+            margin-bottom: 0;
+        }
+
+        .api-key-section {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            border-bottom: 2px solid #dee2e6;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .api-key-input {
+            flex: 1;
+            min-width: 300px;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+
+        .api-key-input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .api-status {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .api-status.valid {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .api-status.invalid {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            min-height: 600px;
+        }
+
+        .left-panel, .right-panel {
+            padding: 25px;
+            overflow-y: auto;
+        }
+
+        .left-panel {
+            border-right: 2px solid #dee2e6;
+            background: white;
+        }
+
+        .right-panel {
+            background: #f8f9fa;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section h3 i {
+            color: #3498db;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            max-height: 200px;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            resize: none;
+            overflow-y: auto;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea.large {
+            height: 150px;
+            max-height: 250px;
+        }
+
+        textarea.readonly {
+            background: #f8f9fa;
+            color: #495057;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #27ae60, #229954);
+        }
+
+        .btn-warning {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+        }
+
+        .result-box {
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            padding: 20px;
+            padding-top: 40px;
+            height: 200px;
+            max-height: 300px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            position: relative;
+            overflow-wrap: break-word;
+            overflow-y: auto;
+        }
+
+        .editable-result {
+            background: white;
+            border: 2px solid #e9ecef;
+            color: #495057;
+            cursor: text;
+        }
+
+        .editable-result:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .result-box.success {
+            background: #e8f5e8;
+            border-color: #28a745;
+        }
+
+        .result-box.loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: #5a6268;
+            transform: translateY(-1px);
+        }
+
+        .workflow-step {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .workflow-step.active {
+            border-color: #3498db;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.2);
+        }
+
+        .workflow-step.completed {
+            border-color: #27ae60;
+            background: #e8f5e8;
+        }
+
+        .step-number {
+            background: #e9ecef;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .step-number.active {
+            background: #3498db;
+            color: white;
+        }
+
+        .step-number.completed {
+            background: #27ae60;
+            color: white;
+        }
+
+        .loading-spinner {
+            animation: spin 1s linear infinite;
+            font-size: 24px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .session-info {
+            background: #e3f2fd;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 12px;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                min-height: auto;
+            }
+
+            .left-panel {
+                border-right: none;
+                border-bottom: 2px solid #dee2e6;
+            }
+
+            .api-key-section {
+                flex-direction: column;
+                gap: 10px;
+                align-items: stretch;
+            }
+
+            .api-key-input {
+                margin-bottom: 10px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .back-btn {
+                position: static;
+                margin-top: 15px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 20px;
+                text-align: left;
+            }
+
+            .header h1 {
+                font-size: 1.6em;
+            }
+
+            .header p {
+                font-size: 0.9em;
+            }
+
+            .workflow-step {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .step-number {
+                margin-bottom: 10px;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+                margin-bottom: 10px;
+            }
+
+            .button-container {
+                flex-direction: column;
+            }
+
+            .result-box {
+                font-size: 13px;
+                padding: 15px;
+                padding-top: 35px;
+                height: 150px;
+                max-height: 200px;
+            }
+
+            textarea {
+                height: 100px;
+                max-height: 150px;
+            }
+
+            textarea.large {
+                height: 120px;
+                max-height: 180px;
+            }
+
+            .copy-btn {
+                padding: 4px 8px;
+                font-size: 11px;
+                top: 8px;
+                right: 8px;
+            }
+
+            .prompt-selector {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .prompt-select {
+                min-width: unset;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-robot"></i> DSGVO Bro + ChatGPT</h1>
+                <p>Sichere KI-Kommunikation mit automatischer PII-Maskierung 🔒</p>
+            </div>
+            <a href="/" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Zurück
+            </a>
+        </div>
+
+        <div class="api-key-section">
+            <label for="apiKey" style="margin: 0;"><i class="fas fa-key"></i> OpenAI API Key:</label>
+            <input type="password" id="apiKey" class="api-key-input" placeholder="sk-..." />
+            <span id="apiStatus" class="api-status invalid">Kein API Key</span>
+        </div>
+
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="section">
+                    <h3><i class="fas fa-edit"></i> 1. Eingabe vorbereiten</h3>
+
+                    <div class="workflow-step" id="step1">
+                        <div class="step-number">1</div>
+                        <div style="flex: 1;">
+                            <div class="prompt-selector">
+                                <label for="promptType">Prompt-Typ:</label>
+                                <select id="promptType" class="prompt-select">
+                                    <option value="custom">Selbst eingeben</option>
+                                    <option value="dsgvo-anfrage">⚖️ DSGVO VOLLSTÄNDIGE ANFRAGE</option>
+                                </select>
+                            </div>
+                            <label for="userPrompt">Prompt für ChatGPT:</label>
+                            <textarea id="userPrompt" class="large" placeholder="z.B. Analysiere bitte den folgenden Text und fasse ihn zusammen..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="workflow-step" id="step2">
+                        <div class="step-number">2</div>
+                        <div style="flex: 1;">
+                            <label for="originalText">Zu verarbeitender Text (mit sensiblen Daten):</label>
+                            <textarea id="originalText" class="large" placeholder="z.B. E-Mail-Korrespondenz, Brief, Nachricht oder andere Kommunikation mit personenbezogenen Daten..."></textarea>
+                            <small style="color: #6c757d; display: block; margin-top: 5px;">
+                                <i class="fas fa-info-circle"></i> Bei DSGVO-Prompts: Fügen Sie hier die Original-Kommunikation ein (E-Mail, Brief, etc.)
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3><i class="fas fa-shield-alt"></i> 2. Maskierung</h3>
+
+                    <div class="button-container">
+                        <button id="maskBtn" class="btn" onclick="maskText()">
+                            <i class="fas fa-mask"></i> Text Maskieren
+                        </button>
+                    </div>
+
+                    <div id="maskedTextContainer" style="margin-top: 15px; display: none;">
+                        <label>Maskierter Text (DSGVO-konform) - Editierbar:</label>
+                        <div id="maskedText" class="result-box editable-result" contenteditable="true" spellcheck="false">
+                            <button class="copy-btn" onclick="copyToClipboard('maskedText')">
+                                <i class="fas fa-copy"></i> Kopieren
+                            </button>
+                        </div>
+                        <small style="color: #6c757d; display: block; margin-top: 5px;">
+                            <i class="fas fa-edit"></i> Sie können den maskierten Text vor dem Senden bearbeiten
+                        </small>
+                        <div class="session-info">
+                            <i class="fas fa-database"></i>
+                            Session ID: <span id="sessionId" style="font-family: monospace;"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3><i class="fas fa-paper-plane"></i> 3. An ChatGPT senden</h3>
+
+                    <div class="button-container">
+                        <button id="sendBtn" class="btn btn-success" disabled onclick="sendToChatGPT()">
+                            <i class="fas fa-robot"></i> An ChatGPT senden
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="section">
+                    <h3><i class="fas fa-comments"></i> ChatGPT Antwort</h3>
+
+                    <div id="chatResponse" class="result-box" style="min-height: 300px;">
+                        <button class="copy-btn" onclick="copyToClipboard('chatResponse')" style="display: none;">
+                            <i class="fas fa-copy"></i> Kopieren
+                        </button>
+                        <div class="content" style="color: #6c757d; text-align: center; padding-top: 100px;">
+                            Warte auf ChatGPT Antwort...
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3><i class="fas fa-unlock"></i> 4. Entmaskierte Antwort</h3>
+
+                    <div class="button-container">
+                        <button id="unmaskBtn" class="btn btn-warning" disabled onclick="unmaskResponse()">
+                            <i class="fas fa-eye"></i> Antwort Entmaskieren
+                        </button>
+                    </div>
+
+                    <div id="unmaskedResponseContainer" style="margin-top: 15px; display: none;">
+                        <label>Entmaskierte Antwort (mit Originaldaten):</label>
+                        <div id="unmaskedResponse" class="result-box success">
+                            <button class="copy-btn" onclick="copyToClipboard('unmaskedResponse')">
+                                <i class="fas fa-copy"></i> Kopieren
+                            </button>
+                            <div class="content"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="button-container">
+                    <button class="btn btn-danger" onclick="resetAll()">
+                        <i class="fas fa-redo"></i> Zurücksetzen
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/chatgpt.js"></script>
+</body>
+</html>

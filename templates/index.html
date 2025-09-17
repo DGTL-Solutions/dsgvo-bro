@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSGVO Bro - Datenschutz leicht gemacht</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #2c3e50, #3498db);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border: 2px solid #f8f9fa;
+        }
+
+        .panel h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel h2 i {
+            font-size: 1.2em;
+            color: #3498db;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        select {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #95a5a6, #7f8c8d);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 10px 20px rgba(149, 165, 166, 0.3);
+        }
+
+        .result-area {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 150px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .result-area.has-content {
+            background: #e8f5e8;
+            border-color: #28a745;
+            border-style: solid;
+        }
+
+        .status-bar {
+            background: #2c3e50;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #27ae60;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .mapping-display {
+            margin-top: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .mapping-item {
+            background: white;
+            border-radius: 8px;
+            padding: 10px;
+            margin: 5px 0;
+            border-left: 4px solid #3498db;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .placeholder {
+            font-family: monospace;
+            background: #e3f2fd;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #1976d2;
+        }
+
+        .entity-type {
+            background: #fff3e0;
+            color: #f57c00;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .loading .btn {
+            background: #95a5a6;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 20px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .header a {
+                position: static !important;
+                display: inline-block;
+                margin-top: 15px;
+                font-size: 14px;
+                padding: 8px 16px;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .status-bar {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .status-bar > div {
+                justify-content: center;
+            }
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #f5c6cb;
+            margin-top: 15px;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #c3e6cb;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-shield-alt"></i> DSGVO Bro</h1>
+            <p>Dein Kumpel für Datenschutz - Maskiert personenbezogene Daten DSGVO-konform 🤝</p>
+            <a href="/chatgpt" style="position: absolute; top: 30px; right: 30px; background: rgba(255,255,255,0.2); color: white; padding: 10px 20px; border-radius: 10px; text-decoration: none; border: 2px solid white; transition: all 0.3s;">
+                <i class="fas fa-robot"></i> ChatGPT Integration
+            </a>
+        </div>
+
+        <div class="main-content">
+            <div class="panel">
+                <h2><i class="fas fa-eye-slash"></i> Text Maskieren</h2>
+                <form id="maskForm">
+                    <div class="form-group">
+                        <label for="inputText">Zu maskierender Text:</label>
+                        <textarea id="inputText" placeholder="Geben Sie hier den Text ein, der personenbezogene Daten enthält..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="language">Sprache:</label>
+                        <select id="language">
+                            <option value="de">Deutsch</option>
+                            <option value="en">English</option>
+                        </select>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="newSession">
+                        <label for="newSession">Neue Session erstellen (löscht vorherige Mappings)</label>
+                    </div>
+
+                    <button type="submit" class="btn">
+                        <i class="fas fa-mask"></i> Text Maskieren
+                    </button>
+                </form>
+
+                <div class="form-group">
+                    <label>Maskierter Text:</label>
+                    <div id="maskedResult" class="result-area">Hier erscheint der maskierte Text...</div>
+                </div>
+
+                <div id="mappingDisplay" class="mapping-display" style="display: none;">
+                    <h4>Gefundene Entitäten:</h4>
+                    <div id="mappingList"></div>
+                    <div style="margin-top: 15px; padding: 10px; background: #e3f2fd; border-radius: 8px;">
+                        <small><i class="fas fa-info-circle"></i> Session ID: <span id="currentSessionId" style="font-family: monospace;"></span></small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2><i class="fas fa-eye"></i> Text Entmaskieren</h2>
+                <form id="unmaskForm">
+                    <div class="form-group">
+                        <label for="maskedText">Maskierter Text:</label>
+                        <textarea id="maskedText" placeholder="Geben Sie hier den maskierten Text mit Platzhaltern ein..."></textarea>
+                    </div>
+
+                    <div class="form-group" style="display: none;">
+                        <label for="sessionIdForUnmask">Session ID:</label>
+                        <input type="text" id="sessionIdForUnmask" readonly style="width: 100%; padding: 10px; border: 2px solid #e9ecef; border-radius: 10px; background: #f8f9fa; font-family: monospace;">
+                    </div>
+
+                    <button type="submit" class="btn btn-secondary">
+                        <i class="fas fa-unlock"></i> Text Entmaskieren
+                    </button>
+                </form>
+
+                <div class="form-group">
+                    <label>Entmaskierter Text:</label>
+                    <div id="unmaskedResult" class="result-area">Hier erscheint der entmaskierte Text...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="status-bar">
+            <div class="status-indicator">
+                <div class="status-dot"></div>
+                <span id="apiStatus">API Status: Bereit</span>
+            </div>
+            <div style="display: flex; gap: 20px; align-items: center;">
+                <button id="clearMappingsBtn" class="btn" style="background: linear-gradient(45deg, #e74c3c, #c0392b); padding: 8px 16px; font-size: 14px;" onclick="app.clearMappings()">
+                    <i class="fas fa-trash"></i> Mappings löschen
+                </button>
+                <span id="statusMessage">Bereit für Eingaben</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
